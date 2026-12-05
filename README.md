@@ -186,7 +186,7 @@ python3 -m platformio run -t upload --upload-port /dev/cu.usbserial-0001
 
 ## Build, pack & sideload the Android app
 
-Current build: **1.0.0-beta.1** (versionCode 2) — see `releases/`.
+Current build: **1.0.0-beta.1** (versionCode 2) — see [STATUS.md](STATUS.md) for completed/pending items and `releases/` for APKs.
 
 ```sh
 cd ~/MyWorkspace/HomeController/android
