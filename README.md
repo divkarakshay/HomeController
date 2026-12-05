@@ -186,6 +186,8 @@ python3 -m platformio run -t upload --upload-port /dev/cu.usbserial-0001
 
 ## Build, pack & sideload the Android app
 
+Current build: **1.0.0-beta.1** (versionCode 2) — see `releases/`.
+
 ```sh
 cd ~/MyWorkspace/HomeController/android
 
@@ -197,6 +199,23 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 # Or everything in one go:
 ./gradlew :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Versioning & releases
+
+The app version lives in `android/app/build.gradle.kts` (`versionCode` / `versionName`).
+Bump both for each shipped build (`versionCode` must strictly increase). Debug APKs are
+archived under `releases/` as `homecontroller-v<versionName>-debug.apk` and committed
+to git so any build can be reinstalled later:
+
+```sh
+cd ~/MyWorkspace/HomeController
+./gradlew -p android :app:assembleDebug
+mkdir -p releases
+cp android/app/build/outputs/apk/debug/app-debug.apk \
+   releases/homecontroller-v1.0.0-beta.1-debug.apk
+adb install -r releases/homecontroller-v1.0.0-beta.1-debug.apk
+git add releases/homecontroller-v1.0.0-beta.1-debug.apk && git commit -m "Release v1.0.0-beta.1"
 ```
 
 The app auto-connects on launch. If it can't find the device, tap **Connect** to retry;

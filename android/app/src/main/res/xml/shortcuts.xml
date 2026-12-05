@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <capability
+        android:name="custom.actions.intent.CONTROL_DEVICE"
+        app:queryPatterns="@array/relay_toggle_queries">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.homecontroller.app"
+            android:targetClass="com.homecontroller.app.MainActivity">
+            <parameter
+                android:name="action"
+                android:key="voice_action"
+                android:mimeType="https://schema.org/Text" />
+            <parameter
+                android:name="device"
+                android:key="voice_device"
+                android:mimeType="https://schema.org/Text" />
+        </intent>
+    </capability>
+
+    <capability
+        android:name="custom.actions.intent.SET_FAN_SPEED"
+        app:queryPatterns="@array/fan_speed_queries">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.homecontroller.app"
+            android:targetClass="com.homecontroller.app.MainActivity">
+            <parameter
+                android:name="speed"
+                android:key="voice_speed"
+                android:mimeType="https://schema.org/Text" />
+        </intent>
+    </capability>
+
+    <shortcut
+        android:shortcutId="fan_toggle"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_fan_on">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.homecontroller.app"
+            android:targetClass="com.homecontroller.app.MainActivity">
+            <extra android:name="voice_action" android:value="on" />
+            <extra android:name="voice_device" android:value="fan" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="all_lights_off"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_lights_off">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.homecontroller.app"
+            android:targetClass="com.homecontroller.app.MainActivity">
+            <extra android:name="voice_action" android:value="off" />
+            <extra android:name="voice_device" android:value="all lights" />
+        </intent>
+    </shortcut>
+</shortcuts>

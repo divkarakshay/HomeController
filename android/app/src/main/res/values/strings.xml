@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HomeController Relay</string>
+
+    <string name="shortcut_fan_on">Turn fan on</string>
+    <string name="shortcut_lights_off">Turn all lights off</string>
+
+    <string-array name="relay_toggle_queries">
+        <item>turn $action the $device</item>
+        <item>turn $action $device</item>
+        <item>switch $action the $device</item>
+        <item>switch $action $device</item>
+    </string-array>
+
+    <string-array name="fan_speed_queries">
+        <item>set fan speed to $speed</item>
+        <item>change fan speed to $speed</item>
+        <item>set the fan to speed $speed</item>
+    </string-array>
 </resources>

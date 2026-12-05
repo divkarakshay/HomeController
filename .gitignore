@@ -6,6 +6,8 @@ android/local.properties
 android/.kotlin/
 *.apk
 *.aab
+# Versioned builds ARE tracked (mirrors OBD-IICarLauncher):
+!releases/*.apk
 
 # PlatformIO / ESP32
 firmware/.pio/

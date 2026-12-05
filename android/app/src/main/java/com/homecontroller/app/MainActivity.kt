@@ -178,6 +178,8 @@ class MainActivity : ComponentActivity() {
         val firmwareUri = if (intent?.action == Intent.ACTION_VIEW) intent?.data else null
         if (firmwareUri != null) {
             viewModel.uploadFirmware(firmwareUri)
+        } else {
+            handleVoiceIntent(intent)
         }
         setContent {
             val darkTheme = isSystemInDarkTheme()
@@ -192,9 +194,30 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         if (intent.action == Intent.ACTION_VIEW && intent.data != null) {
             viewModel.uploadFirmware(intent.data!!)
+        } else {
+            handleVoiceIntent(intent)
         }
+    }
+
+    private fun handleVoiceIntent(intent: Intent?) {
+        intent ?: return
+        val action = intent.getStringExtra(EXTRA_ACTION)
+        val device = intent.getStringExtra(EXTRA_DEVICE)
+        val speed = intent.getStringExtra(EXTRA_SPEED)
+        if (action == null && device == null && speed == null) return
+        VoiceCommands.parse(action, device, speed).forEach(viewModel::handleVoiceCommand)
+        intent.removeExtra(EXTRA_ACTION)
+        intent.removeExtra(EXTRA_DEVICE)
+        intent.removeExtra(EXTRA_SPEED)
+    }
+
+    companion object {
+        const val EXTRA_ACTION = "voice_action"
+        const val EXTRA_DEVICE = "voice_device"
+        const val EXTRA_SPEED = "voice_speed"
     }
 }
 

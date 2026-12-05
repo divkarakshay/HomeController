@@ -46,6 +46,10 @@ object RelayHolder {
 
     private var appContext: Context? = null
 
+    /** Commands that arrived before the BLE link was ready (e.g. a cold voice
+     *  launch); replayed as soon as the connection is established. */
+    private val pending = ArrayDeque<(BleRelayManager) -> Unit>()
+
     /** Extra consumer (e.g. the ViewModel) notified of connection events. */
     var events: Events? = null
 
@@ -63,6 +67,7 @@ object RelayHolder {
                     Log.d(TAG, "Holder connected")
                     _state.update { it.copy(connected = true, connecting = false, bluetoothOn = true) }
                     refresh()
+                    flushPending()
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                                                 requestRestoreMode()
                         syncEpoch()
@@ -171,7 +176,7 @@ object RelayHolder {
     }
 
     fun toggleRelay(channel: Int, on: Boolean) {
-        if (_state.value.connected) manager?.setRelay(channel, on)
+        executeOrQueue { it.setRelay(channel, on) }
     }
 
     fun refresh() {
@@ -187,7 +192,24 @@ object RelayHolder {
     }
 
     fun setFanSpeed(level: Int) {
-        manager?.setFanSpeed(level)
+        executeOrQueue { it.setFanSpeed(level) }
+    }
+
+    private fun executeOrQueue(command: (BleRelayManager) -> Unit) {
+        val m = manager ?: return
+        if (m.isReady) {
+            command(m)
+        } else {
+            pending.addLast(command)
+            if (!_state.value.connected) connect()
+        }
+    }
+
+    private fun flushPending() {
+        val m = manager ?: return
+        while (pending.isNotEmpty()) {
+            runCatching { pending.removeFirst().invoke(m) }
+        }
     }
 
     fun requestFanSpeed() {

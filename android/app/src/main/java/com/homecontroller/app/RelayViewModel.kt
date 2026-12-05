@@ -165,6 +165,24 @@ class RelayViewModel(app: Application) : AndroidViewModel(app) {
         RelayHolder.setFanSpeed(level)
     }
 
+    /** Applies a command parsed from an Assistant App Action / static shortcut.
+     *  RelayHolder queues it until the BLE link is ready, so a cold voice
+     *  launch still delivers the command. */
+    fun handleVoiceCommand(command: VoiceCommands.Command) {
+        command.channels.forEach { channel ->
+            if (channel in 0 until Protocol.RELAY_COUNT) {
+                _state.update { s ->
+                    s.copy(states = s.states.toMutableList().apply { this[channel] = command.on })
+                }
+                RelayHolder.toggleRelay(channel, command.on)
+            }
+        }
+        command.fanSpeed?.let { level ->
+            _state.update { it.copy(fanLevel = level, fanBusy = true) }
+            RelayHolder.setFanSpeed(level)
+        }
+    }
+
     fun setRule(rule: Protocol.TimeRule) {
         if (!_state.value.connected) {
             _state.update { it.copy(error = "Connect to ${Protocol.DEVICE_NAME} to set rules") }
